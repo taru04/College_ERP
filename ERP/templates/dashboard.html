@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard - ERP</title>
+  <style>
+    body{margin:0;font-family:Arial;background:#f4f7f8}
+    .wrapper{display:flex;min-height:100vh}
+    .sidebar{width:220px;background:linear-gradient(180deg,#4CAF50,#2E8B57);color:#fff;padding:20px;box-shadow:2px 0 8px rgba(0,0,0,0.05)}
+    .sidebar h2{text-align:center;margin:0 0 20px}
+    .sidebar a{display:block;color:#fff;padding:10px 12px;text-decoration:none;border-radius:6px;margin:6px 0}
+    .sidebar a:hover{background:rgba(255,255,255,0.08)}
+    .main{flex:1;padding:28px}
+    .card{background:#fff;padding:18px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,0.05);margin-bottom:18px}
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="sidebar">
+      <h2>ERP System</h2>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/add_student">Add Student</a>
+      <a href="/remove_student">Remove Student</a>
+      <a href="/mark_attendance">Mark Attendance</a>
+      <a href="/edit_attendance">Edit Attendance</a>
+      <a href="/student_report">Student Report</a>
+      <a href="/attendance_report">Attendance Report</a>
+      <a href="/login">Logout</a>
+    </div>
+    <div class="main">
+      <h1>Dashboard</h1>
+      <div class="card">
+        <strong>Total Students:</strong> {{ total_students }}
+      </div>
+      <div class="card">
+        <strong>Total Attendance Records:</strong> {{ total_attendance }}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

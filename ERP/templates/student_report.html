@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Student Report - ERP</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body{margin:0;font-family:Arial;background:#f4f7f8}
+    .topnav{background:linear-gradient(90deg,#4CAF50,#81C784);padding:12px;color:#fff}
+    .container{max-width:1100px;margin:20px auto;padding:0 16px}
+    .card{background:#fff;padding:18px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,0.05);margin-bottom:16px}
+    .charts{display:flex;gap:16px;flex-wrap:wrap}
+    .chart-box{flex:1;min-width:300px;padding:12px}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;border-bottom:1px solid #eee;text-align:center}
+    th{background:#4CAF50;color:#fff}
+    .btn{padding:10px 14px;border:none;border-radius:8px;background:#4CAF50;color:#fff;cursor:pointer}
+    form .row{display:flex;gap:12px;flex-wrap:wrap}
+    form .row > *{flex:1}
+  </style>
+</head>
+<body>
+  <div class="topnav">
+    <a href="/dashboard" style="color:#fff;text-decoration:none">← Dashboard</a>
+    <span style="margin-left:18px;color:#fff;font-weight:bold">Student Report</span>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <form id="reportForm" method="POST" action="/student_report">
+        <div class="row">
+          <select name="course" required>
+            <option value="">Select Course</option>
+            {% for c in courses %}<option value="{{c}}" {% if selected_course==c %}selected{% endif %}>{{c}}</option>{% endfor %}
+          </select>
+          <select name="branch" required>
+            <option value="">Select Branch</option>
+            {% for b in branches %}<option value="{{b}}" {% if selected_branch==b %}selected{% endif %}>{{b}}</option>{% endfor %}
+          </select>
+          <select name="section" required>
+            <option value="">Select Section</option>
+            {% for s in sections %}<option value="{{s}}" {% if selected_section==s %}selected{% endif %}>{{s}}</option>{% endfor %}
+          </select>
+          <input type="date" name="date" value="{{ selected_date or '' }}" required>
+        </div>
+        <div style="margin-top:10px">
+          <button class="btn" type="submit">Show Report</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Charts -->
+    <div class="card charts">
+      <div class="chart-box">
+        <h3>Branch-wise Student Count</h3>
+        <canvas id="branchChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Section-wise Ratio</h3>
+        <canvas id="sectionChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Table: report_data from server if any -->
+    <div class="card">
+      {% if report_data %}
+      <h3>Report for {{ selected_course }} / {{ selected_branch }} / {{ selected_section }} on {{ selected_date }}</h3>
+      <table>
+        <thead><tr><th>Roll</th><th>Name</th><th>Course</th><th>Branch</th><th>Section</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in report_data %}
+          <tr>
+            <td>{{ r[0] }}</td>
+            <td>{{ r[1] }}</td>
+            <td>{{ r[2] }}</td>
+            <td>{{ r[3] }}</td>
+            <td>{{ r[4] }}</td>
+            <td>{{ r[5] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="color:#666">Run report to see attendance table here.</p>
+      {% endif %}
+    </div>
+  </div>
+
+<script>
+  // Branch chart
+  async function loadBranchChart(){
+    const res = await fetch('/api/student_branch_counts');
+    const json = await res.json();
+    const ctx = document.getElementById('branchChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: json.labels,
+        datasets: [{ label: 'Students', data: json.data, borderRadius:6 }]
+      },
+      options: { responsive:true, plugins:{ legend:{display:false} } }
+    });
+  }
+
+  // Section chart
+  async function loadSectionChart(){
+    const res = await fetch('/api/student_section_counts');
+    const json = await res.json();
+    const ctx = document.getElementById('sectionChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: json.labels,
+        datasets: [{ data: json.data }]
+      },
+      options: { responsive:true }
+    });
+  }
+
+  loadBranchChart();
+  loadSectionChart();
+</script>
+</body>
+</html>

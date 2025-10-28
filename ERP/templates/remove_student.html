@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Remove Student - ERP</title>
+  <style>
+    body{margin:0;font-family:Arial;background:#f4f7f8}
+    .topnav{background:linear-gradient(90deg,#4CAF50,#81C784);padding:12px;color:#fff}
+    .container{max-width:900px;margin:28px auto}
+    .card{background:#fff;padding:20px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,0.05)}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
+    .delform{display:inline}
+    button{padding:8px 12px;border:none;border-radius:6px;background:#e53935;color:#fff;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="topnav"><a href="/dashboard" style="color:#fff;text-decoration:none">← Dashboard</a></div>
+  <div class="container">
+    <div class="card">
+      <h2>Remove Student</h2>
+      <table>
+        <thead><tr><th>Roll</th><th>Name</th><th>Course</th><th>Branch</th><th>Section</th><th>Email</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td>{{ s.roll }}</td>
+            <td>{{ s.name }}</td>
+            <td>{{ s.course }}</td>
+            <td>{{ s.branch }}</td>
+            <td>{{ s.section }}</td>
+            <td>{{ s.email }}</td>
+            <td>
+              <form method="POST" class="delform" action="/remove_student">
+                <input type="hidden" name="roll" value="{{ s.roll }}">
+                <button type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
